@@ -1,24 +1,21 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { ApolloClient, HttpLink, InMemoryCache } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
+import React from 'react';
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+const client = new ApolloClient({
+  link: new HttpLink({ uri: 'https://flyby-router-demo.herokuapp.com/' }),
+  cache: new InMemoryCache(),
+});
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
+    <ApolloProvider client={client}>
+      <Stack />
       <StatusBar style="auto" />
-    </ThemeProvider>
+    </ApolloProvider>
   );
 }
